@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Portal</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg,#667eea,#764ba2);
+            padding: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+        }
+
+        .form-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            max-width: 500px;
+            margin: auto;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #218838;
+        }
+
+        .edit-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #0056b3;
+        }
+
+        .reset-btn {
+            background: orange;
+            color: white;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 30px;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #343a40;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f2f2f2;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            width: 350px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            animation: pop 0.3s ease-in-out;
+        }
+
+        @keyframes pop {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close {
+            float: right;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+    </style>
+</head>
+<body>
+
+<h2>Admin Portal</h2>
+
+<div class="form-box">
+    <input type="text" id="userid" placeholder="User ID">
+    <input type="text" id="name" placeholder="Name">
+
+    <select id="category">
+        <option value="">Select Category</option>
+        <option value="Student">Student</option>
+        <option value="Employee">Employee</option>
+    </select>
+
+    <button class="add-btn" onclick="addUser()">Add User</button>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>UserID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Password</th>
+            <th>Last Updated</th>
+            <th>Settings</th>
+        </tr>
+    </thead>
+    <tbody id="userTable"></tbody>
+</table>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">✖</span>
+        <h3>Edit User</h3>
+
+        <input type="text" id="editUserId">
+        <input type="text" id="editName">
+
+        <select id="editCategory">
+            <option value="Student">Student</option>
+            <option value="Employee">Employee</option>
+        </select>
+
+        <input type="text" id="editPassword">
+
+        <button class="add-btn" onclick="saveChanges()">Save Changes</button>
+    </div>
+</div>
+
+<script>
+let currentIndex = null;
+const DEFAULT_PASSWORD = "12345";
+
+function addUser() {
+    let userid = document.getElementById("userid").value;
+    let name = document.getElementById("name").value;
+    let category = document.getElementById("category").value;
+
+    if (!userid || !name || !category) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    users.push({
+        userid: userid,
+        name: name,
+        category: category,
+        password: DEFAULT_PASSWORD,
+        updated: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("users", JSON.stringify(users));
+    clearForm();
+    displayUsers();
+}
+
+function displayUsers() {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    let table = document.getElementById("userTable");
+    table.innerHTML = "";
+
+    users.forEach((u, index) => {
+        table.innerHTML += `
+        <tr>
+            <td>${u.userid}</td>
+            <td>${u.name}</td>
+            <td>${u.category}</td>
+            <td>${u.password}</td>
+            <td>${u.updated}</td>
+            <td>
+                <button class="edit-btn" onclick="openEdit(${index})">Edit</button>
+                <button class="reset-btn" onclick="resetPassword(${index})">Reset</button>
+                <button class="delete-btn" onclick="deleteUser(${index})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function openEdit(index) {
+    let users = JSON.parse(localStorage.getItem("users"));
+    currentIndex = index;
+
+    document.getElementById("editUserId").value = users[index].userid;
+    document.getElementById("editName").value = users[index].name;
+    document.getElementById("editCategory").value = users[index].category;
+    document.getElementById("editPassword").value = users[index].password;
+
+    document.getElementById("editModal").style.display = "flex";
+}
+
+function saveChanges() {
+    let users = JSON.parse(localStorage.getItem("users"));
+
+    users[currentIndex].userid = document.getElementById("editUserId").value;
+    users[currentIndex].name = document.getElementById("editName").value;
+    users[currentIndex].category = document.getElementById("editCategory").value;
+    users[currentIndex].password = document.getElementById("editPassword").value;
+    users[currentIndex].updated = new Date().toLocaleString();
+
+    localStorage.setItem("users", JSON.stringify(users));
+    closeModal();
+    displayUsers();
+}
+
+function resetPassword(index) {
+    if (!confirm("Reset password to default (12345)?")) return;
+
+    let users = JSON.parse(localStorage.getItem("users"));
+    users[index].password = DEFAULT_PASSWORD;
+    users[index].updated = new Date().toLocaleString();
+
+    localStorage.setItem("users", JSON.stringify(users));
+    displayUsers();
+}
+
+function deleteUser(index) {
+    if (!confirm("Are you sure to delete this user?")) return;
+
+    let users = JSON.parse(localStorage.getItem("users"));
+    users.splice(index, 1);
+
+    localStorage.setItem("users", JSON.stringify(users));
+    displayUsers();
+}
+
+function closeModal() {
+    document.getElementById("editModal").style.display = "none";
+}
+
+function clearForm() {
+    document.getElementById("userid").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("category").value = "";
+}
+
+displayUsers();
+</script>
+
+</body>
+</html>

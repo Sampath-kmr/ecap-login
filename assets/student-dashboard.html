@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Dashboard</title>
+<style>
+body{font-family:Arial;padding:30px;background:#f4f6f9;}
+h2{text-align:center;}
+table{width:100%;margin-top:20px;border-collapse:collapse;}
+th,td{border:1px solid #ccc;padding:8px;text-align:center;}
+th{background:#343a40;color:white;}
+</style>
+</head>
+<body>
+
+<h2>Student Marks</h2>
+
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Marks</th>
+<th>Out Of</th>
+</tr>
+</thead>
+<tbody id="studentTable"></tbody>
+</table>
+
+<script>
+let loggedUser = JSON.parse(localStorage.getItem("loggedUser"));
+let marks = JSON.parse(localStorage.getItem("marksData")) || [];
+let table = document.getElementById("studentTable");
+
+marks.forEach(m=>{
+    if(m.studentId === loggedUser.userid){
+        table.innerHTML+=`
+        <tr>
+        <td>${m.subject}</td>
+        <td>${m.marks}</td>
+        <td>${m.outof}</td>
+        </tr>`;
+    }
+});
+</script>
+
+</body>
+</html>

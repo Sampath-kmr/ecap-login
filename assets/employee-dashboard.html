@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee Dashboard</title>
+<style>
+body{font-family:Arial;padding:30px;background:#f4f6f9;}
+h2{text-align:center;}
+input{padding:8px;margin:5px;}
+button{padding:6px 10px;margin:5px;}
+table{width:100%;margin-top:20px;border-collapse:collapse;}
+th,td{border:1px solid #ccc;padding:8px;text-align:center;}
+th{background:#343a40;color:white;}
+</style>
+</head>
+<body>
+
+<h2>Employee Marks Entry</h2>
+
+<input type="text" id="studentId" placeholder="Student UserID">
+<input type="text" id="subject" placeholder="Subject Name">
+<input type="number" id="marks" placeholder="Marks Obtained">
+<input type="number" id="outof" placeholder="Out Of">
+<button onclick="addMarks()">Post Marks</button>
+
+<table>
+<thead>
+<tr>
+<th>Student ID</th>
+<th>Subject</th>
+<th>Marks</th>
+<th>Out Of</th>
+<th>Edit</th>
+</tr>
+</thead>
+<tbody id="marksTable"></tbody>
+</table>
+
+<script>
+let editIndex = null;
+
+function addMarks(){
+    let studentId = document.getElementById("studentId").value;
+    let subject = document.getElementById("subject").value;
+    let marks = document.getElementById("marks").value;
+    let outof = document.getElementById("outof").value;
+
+    if(!studentId || !subject || !marks || !outof){
+        alert("Fill all fields");
+        return;
+    }
+
+    let data = JSON.parse(localStorage.getItem("marksData")) || [];
+
+    if(editIndex !== null){
+        data[editIndex] = {studentId,subject,marks,outof};
+        editIndex=null;
+    }else{
+        data.push({studentId,subject,marks,outof});
+    }
+
+    localStorage.setItem("marksData",JSON.stringify(data));
+    displayMarks();
+}
+
+function displayMarks(){
+    let data = JSON.parse(localStorage.getItem("marksData")) || [];
+    let table = document.getElementById("marksTable");
+    table.innerHTML="";
+
+    data.forEach((m,index)=>{
+        table.innerHTML+=`
+        <tr>
+        <td>${m.studentId}</td>
+        <td>${m.subject}</td>
+        <td>${m.marks}</td>
+        <td>${m.outof}</td>
+        <td><button onclick="editMarks(${index})">Edit</button></td>
+        </tr>`;
+    });
+}
+
+function editMarks(index){
+    let data = JSON.parse(localStorage.getItem("marksData"));
+    document.getElementById("studentId").value=data[index].studentId;
+    document.getElementById("subject").value=data[index].subject;
+    document.getElementById("marks").value=data[index].marks;
+    document.getElementById("outof").value=data[index].outof;
+    editIndex=index;
+}
+
+displayMarks();
+</script>
+
+</body>
+</html>

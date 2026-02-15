@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Public Portal</title>
+    <style>
+        body{
+            font-family: Arial;
+            background: linear-gradient(135deg,#667eea,#764ba2);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            height:100vh;
+        }
+
+        .container{
+            display:flex;
+            gap:40px;
+        }
+
+        .card{
+            background:white;
+            padding:25px;
+            width:260px;
+            border-radius:15px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.3);
+            transition:0.3s;
+            text-align:center;
+        }
+
+        .card:hover{
+            transform:translateY(-10px);
+        }
+
+        input{
+            width:90%;
+            padding:8px;
+            margin:8px 0;
+        }
+
+        button{
+            padding:8px 15px;
+            background:#667eea;
+            border:none;
+            color:white;
+            border-radius:5px;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h3>Employee Login</h3>
+        <input type="text" id="empId" placeholder="User ID">
+        <input type="password" id="empPass" placeholder="Password">
+        <button onclick="login('Employee')">Login</button>
+    </div>
+
+    <div class="card">
+        <h3>Student Login</h3>
+        <input type="text" id="stuId" placeholder="User ID">
+        <input type="password" id="stuPass" placeholder="Password">
+        <button onclick="login('Student')">Login</button>
+    </div>
+
+</div>
+
+<script>
+function login(type){
+    let id, pass;
+
+    if(type === "Employee"){
+        id = document.getElementById("empId").value;
+        pass = document.getElementById("empPass").value;
+    }else{
+        id = document.getElementById("stuId").value;
+        pass = document.getElementById("stuPass").value;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let found = users.find(u => 
+        u.userid === id &&
+        u.password === pass &&
+        u.category === type
+    );
+
+    if(found){
+        localStorage.setItem("loggedUser", JSON.stringify(found));
+        if(type === "Employee"){
+            window.location.href="./assets/employee-dashboard.html";
+        }else{
+            window.location.href="./assets/student-dashboard.html";
+        }
+    }else{
+        alert("Invalid Credentials");
+    }
+}
+</script>
+
+</body>
+</html>
